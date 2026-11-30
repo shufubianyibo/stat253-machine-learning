@@ -1,0 +1,152 @@
+---
+title: "STAT 253 Group Project 2"
+subtitle: "Stat 253"
+author: "Han Sun, Daniel Whitman, Neel Thakurdas"
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+    code_download: true
+---
+
+```{r include=FALSE}
+# Load packages (include others that are needed)
+library(tidyverse)
+library(tidymodels)
+library(rpart)        
+library(rpart.plot)  
+library(randomForest) 
+library(infer)
+library(readr)
+# Resolves package conflicts by preferring tidymodels functions
+tidymodels_prefer()
+```
+
+# Research Goals
+
+Briefly describe your goals for this report. Provide some context to understand your goals.
+
+The goal of this report is to develop a predictive model to determine the likelihood of a batter hitting a home run during a Major League Baseball game. Such insights are extremely helpful for baseball team managers as they make strategic decisions during games, which consequently can improve the team's overall performance and success. Additionally, by leveraging the predictive model, scouts can better identify top talent and recruit players who possess the skills and attributes, also contributing to enhance the team's performance.
+
+# Data
+
+Briefly describe your training data. You may use 1 visualization in this section.
+
+Our training data consists of baseball plays in the MLB in the year 2020. This data set includes detailed information on each play such as launch speed, launch angle, pitch velocity, pitch location, and the type of batted ball.
+\
+\
+The variable "is_home_run", or the variable we are trying to predict, represents whether a batter will hit a home run with "0", and "1", which is a binary classification variable where "0" represents not a home run and "1" represents a home run.
+\
+\
+When cleaning the data in preperation for building the model, we eliminated the parameters `batter_id`, `pitcher_id`, `batter_name`, `pitcher_name`, `bip_id`, and `game_date`. While the probability of hitting a home run almost certainly varies between different batters and pitchers, some of the batters and pitchers in our data set only had 1 entry, so it didn't feel quite fair to compare between unequal sample sizes. Through some preliminary exploratory data analysis, we verified that each row in the data set is in fact unique, making `bip_id`, or the feature that uniquely identifies each row, redundant and therefore a feature we decided to exclude.
+
+
+```{r message=FALSE, warning = FALSE, echo=FALSE}
+# read in data
+home_runs <- read_csv('home_runs.csv')
+# clean data, if necessary
+update_home_runs <- home_runs %>%
+  select(-batter_id,-pitcher_id,-batter_name,-pitcher_name,-bip_id)%>%
+  mutate(is_home_run_class= cut( is_home_run ,
+        breaks=c(-1,0,1) ,
+        labels = c("False","Ture"))) %>%
+  select(-is_home_run)
+
+update_home_runs <- update_home_runs %>%
+  na.omit(update_home_runs)
+```
+
+```{r message=FALSE, warning = FALSE, echo=FALSE}
+# visualization
+update_home_runs %>% 
+  ggplot(aes(x=is_home_run_class))+
+  geom_bar()+
+  theme_bw()
+```
+\
+Based on the graph above, there is a huge class imbalance in the data set. Most of the attempts are not home runs, which suggests that the model will likely be biased towards predicting non-home run outcomes, as it has more data points from this class to learn from. This imbalance may lead to a lower sensitivity for home run predictions, as the model may prioritize maximizing accuracy by predicting the majority class more frequently. For this reason, we will be looking to select a model is that is more robust when handling imbalanced data sets, which we will get into later. 
+\
+\
+
+# Model Building
+
+Describe the process by which you came up with the final model. This does not include every step you took but rather the final path your group decided on to build a model. 
+
+We knew we wanted to make categorical predictions of binary "yes" and "no", or "hits home run or not", so we tested a logistic regression with variable selection by LASSO and a forest algorithm. The two models had a very similar overall accuracy score, but the logistic regression with LASSO was far more computationally intensive. Additionally, as mentioned earlier, the forest model was able to have a higher sensitivity metric than the logistic regression and consequently be more robust when handling the class imbalance. Therefore, we decided to opt for the forest model.  
+
+# Implementation
+
+We used tidymodels to implement this model building process. See code below for full details.
+
+<details>
+<summary>View Code</summary>
+
+```{r}
+set.seed(253)
+rf_spec <- rand_forest()  %>%
+  set_mode("classification") %>%
+  set_engine(engine = "ranger") %>% 
+  set_args(
+    mtry = NULL,
+    trees = 1000,
+    min_n = 2,
+    probability = FALSE,
+    importance = "impurity"
+  )
+
+home_forest <- rf_spec %>% 
+  fit(is_home_run_class ~ ., data = update_home_runs)
+```
+
+
+```{r}
+home_forest
+```
+
+
+</details>
+
+# Model Evaluation
+
+Evaluate your final model based on the four questions: Is it strong? Is it good? Is it accurate in predictions? Is it fair? Include evidence to support your answers. You may use up to 3 visualizations in this section. 
+
+We chose the forest model, because it has higher overall accuracy and it is less computationally intensive than LASSO. We evaluated the accuracy, specificity, and sensitivity using out-of-bag data. The prediction error was only 2.71%, so the model is very accurate overall. It has a high specificity, or true negative rate, close to 100% and a sensitivity, or true positive rate, of about 60%. Again, the extremely high specificity and relatively high sensitivity can be attributed to the class imbalance in the data set. 
+\
+\
+Some of the most important variables in our forest are launch_speed, launch_angle, bb_type, plate_x, plate_z and pitch_mph, based on plotting variable importance. Intuitively, it makes sense that the way the baseball is pitched (`launch_speed` and `launch_angle`) and where it is relative to the plate when the batter hits it (`plate_x` and `plate_z`) would affect whether or not the hit is a home run. The `bb_type` describes how and where the batter hits the ball, which makes sense that hitting the ball in certain directions (i.e. ground ball versus fly ball) affects whether or not the player ends up making a home run. 
+\
+\
+In considering the impact of our analysis, it's important to recognize that the insights generated from the model can have significant implications for decision-making processes. Our scouts and managers can utilize the model to inform their strategic decisions, but it will not always provide accurate predictions. It simply cannot account for all variables and uncertainties inherent in the game of baseball. Therefore, scouts and managers should view the model as a complementary tool rather than a definitive solution.
+
+```{r message=FALSE, warning = FALSE, echo=FALSE}
+# variable importance
+home_forest %>%
+  extract_fit_engine() %>%
+  pluck("variable.importance") %>% 
+  sort(decreasing = TRUE)
+library(vip)
+home_forest %>% 
+  vip(geom = "point", num_features = 25)+
+  theme_bw()
+
+# confusion matrix
+home_forest %>% 
+  extract_fit_engine() %>% 
+  pluck("confusion.matrix") %>% 
+  t()
+# sensitivity
+779/(779+538)
+# specificity
+24390/(24390+155)
+```
+
+# Contributions
+
+Describe each student's concrete contribution to this project. 
+
+We all individually performed some exploratory data analysis and model building. After we shared our results with each other, we made the decisions about which variables to include and which model to use in the end. We ended up using Han's forest model for reasons mentioned above, and then collectively discussed and compared the evaulation metrics when we were making these decisions and interpreting the model. Daniel wrote the explanations for the report and Neel created data visualizations for our report as well as made the explanations more thorough. 
+
+
+
+
+

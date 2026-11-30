@@ -1,0 +1,56 @@
+[
+  {
+    "directory": "group-projects/01-flight-delays",
+    "original_html": "group_assignment_1.html",
+    "original_html_sha256": "c9fc2de52ff54e466f70eeee1d72f52281f753acb16e024f53e3bf6c6be4d808",
+    "source_recovery": "Original Rmd recovered losslessly from the HTML’s embedded Download Rmd payload."
+  },
+  {
+    "directory": "group-projects/02-home-run-classification",
+    "original_html": "group_assignment_2_template_final--1-.html",
+    "original_html_sha256": "183c91fcc25f4b2c0d5706454f8926ca3840cd461cfd1d3dff52b0b1f0d4f33f",
+    "source_recovery": "Original Rmd recovered losslessly from the HTML’s embedded Download Rmd payload."
+  },
+  {
+    "directory": "group-projects/03-college-clustering",
+    "original_html": "group_assignment_3_template.html",
+    "original_html_sha256": "6aad5be77cb94f9e117f28d2ff4036e2eaa184e91b2cd4170dad35e79879d250",
+    "source_recovery": "Visible R code blocks extracted from HTML; original completed Rmd not located."
+  },
+  {
+    "directory": "homework/hw02",
+    "original_html": "HW2template Han Sun.html",
+    "original_html_sha256": "c69ce2d0e54dea5260a3cebd61bb99004a5a00a39202c83b6b03ec66916992ef",
+    "source_recovery": "Visible R code blocks extracted from HTML; original completed Rmd not located."
+  },
+  {
+    "directory": "homework/hw03",
+    "original_html": "HW3template.html",
+    "original_html_sha256": "2c50ec6c239f6ac2e47568d6d6653d3ca46b783a00e199b353483b946226bde3",
+    "source_recovery": "Visible R code blocks extracted from HTML; original completed Rmd not located."
+  },
+  {
+    "directory": "homework/hw04",
+    "original_html": "HW4_exercises_and_template (1).html",
+    "original_html_sha256": "98024b45dcdee4da7ed26b9a572a190ad4316e369dbac343d0783cc519bd0f4b",
+    "source_recovery": "Visible R code blocks extracted from HTML; original completed Rmd not located."
+  },
+  {
+    "directory": "homework/hw05",
+    "original_html": "HW5.html",
+    "original_html_sha256": "af183aecf74f8ac71448a578506727b95cd248ab84432c7f5f8a471c657ccb7b",
+    "source_recovery": "Visible R code blocks extracted from HTML; original completed Rmd not located."
+  },
+  {
+    "directory": "homework/hw06",
+    "original_html": "HW6_template.html",
+    "original_html_sha256": "455410efeda7ef09a9b246d29e4d5e8e0d1720c574a361f9bf1b7d3f6e498d40",
+    "source_recovery": "Visible R code blocks extracted from HTML; original completed Rmd not located."
+  },
+  {
+    "directory": "homework/hw07",
+    "original_html": "HW7.html",
+    "original_html_sha256": "5e0ceffa834eb026043e42c01a9d031c5749a89a1a4c7d65d794630fe0487b85",
+    "source_recovery": "Visible R code blocks extracted from HTML; original completed Rmd not located."
+  }
+]

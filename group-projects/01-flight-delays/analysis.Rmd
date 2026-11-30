@@ -1,0 +1,230 @@
+---
+title: "Predicting Flight Delays"
+subtitle: "Stat 253"
+author: "Your Names"
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+    code_download: true
+---
+
+```{r include=FALSE}
+# Load packages
+library(tidyverse)
+library(tidymodels)
+
+# Resolves package conflicts by preferring tidymodels functions
+tidymodels_prefer()
+```
+
+# Research Goals
+
+Briefly describe your goals for this report. Provide some context to understand your goals.
+
+The goal for this report is to find the best set of predictors that most accurately predict flight delays. The variable `arr_delay` represents the arrival delays in minutes, with positive values meaning late arrivals and negative values meaning early arrivals. 
+
+# Data
+
+Briefly describe your training data. You may use 1 visualization in this section.
+
+The training data consists of 10,000 entries, all representing a singular flight taken in 2022 departing from Minneapolis–Saint Paul International Airport (MSP).
+
+We made a density plot of the frequency of flight delays. From the visualization below, the most common `arr_delay` is below 0, meaning the most flights in the training data arrive early to their destination. 
+
+```{r}
+Flights_Train <- read_csv('Flights_Train.csv')
+```
+
+
+```{r}
+Flights_Train %>% 
+  ggplot(aes(x=arr_delay))+
+  geom_density()
+```
+
+
+
+# Model Building
+
+Describe the process by which you came up with the final model. This does not include every step you took but rather the final path your group decided on to build a model. 
+
+We attempted to run a GAM model; however, it was time consuming and overall not efficient. Our computer can’t run a GAM with high folds and levels, so we used a 5-fold and 5-level GAM. Its outcome shows most variables’ plots are flat, which means very low r-square. The GAM model doesn’t give much information to our variable selection. Therefore, we decided upon the LASSO model. After running though LASSO, we discovered we still have a large number of predictors. We also ran a KNN model, but it was very computation intensive and produced a very similar MAE at 20.88. Therefore, if a model does not need to be nonparametric, using LASSO would be computationally preferred. 
+
+We created a new data set, `update_Flights_Train`, that removed predictors that were replications, such as the name of the arrival airport and the abbreviation of said airport, and predictors with values common among all (or almost all) rows. 
+
+
+
+
+
+
+# Implementation
+
+We used tidymodels to implement this model building process. See code below for full details.
+
+<details>
+<summary>View Code</summary>
+
+
+```{r}
+update_Flights_Train <-Flights_Train %>% 
+  select(-year, -date, -sched_dep_time, -sched_arr_time, -carrier_name, -tailnum, -flight, -origin, -plane_engines, -plane_engine, -dest_name, -dest_tzone, -plane_type, -time_hour, -plane_seats, -dow)
+```
+
+Lasso
+
+```{r}
+lasso_spec <- linear_reg() %>%             
+  set_mode("regression") %>% 
+  set_engine("glmnet") %>%                 
+  set_args(mixture = 1, penalty = tune())  
+
+variable_recipe <- recipe(arr_delay ~ ., data = update_Flights_Train) %>% 
+  step_other(dest, threshold = 0.03) %>%
+  step_other(plane_model, threshold = 0.02) %>%
+  step_dummy(all_nominal_predictors())
+  #step_string2factor(all_nominal_predictors()) %>% 
+  #step_impute_knn(all_predictors())
+
+lasso_workflow <- workflow() %>% 
+  add_recipe(variable_recipe) %>% 
+  add_model(lasso_spec)
+
+set.seed(253)
+lasso_models <- lasso_workflow %>% 
+  tune_grid(
+    grid = grid_regular(penalty(range = c(-5, -0.1)), levels = 50),  
+    resamples = vfold_cv(update_Flights_Train, v = 10),   
+    metrics = metric_set(mae)
+  )
+
+autoplot(lasso_models) + 
+  scale_x_continuous() + 
+  xlab(expression(lambda)) + 
+  geom_errorbar(data = collect_metrics(lasso_models),
+  aes(x = penalty, ymin = mean - std_err, ymax = mean + std_err), alpha = 0.5)
+
+parsimonious_penalty <- lasso_models %>% 
+  select_by_one_std_err(metric = "mae", desc(penalty))
+
+parsimonious_penalty
+
+final_lasso <- lasso_workflow %>% 
+  finalize_workflow(parameters = parsimonious_penalty) %>% 
+  fit(data = update_Flights_Train)
+    
+final_lasso %>% 
+  tidy() %>% 
+  filter(estimate != 0)
+
+```
+
+
+
+
+
+
+
+GAM
+
+
+```{r,eval=FALSE}
+gam_spec <- gen_additive_mod() %>%
+  set_mode("regression") %>% 
+  set_engine(engine = "mgcv") %>% 
+  set_args(adjust_deg_free = tune(), select_features = TRUE)
+
+variable_recipe <- recipe(arr_delay ~ ., data = update_Flights_Train)
+
+gam_workflow <- workflow() %>% 
+  add_recipe(variable_recipe) %>% 
+  add_model(gam_spec,
+            formula = arr_delay ~ s(month) + s(hour) + s(air_time) + s(distance) + s(wind_speed) + s(wind_dir) + s(visib) + s(plane_year) + s(minute) + +plane_model + dest + carrier + plane_manufacturer + plane_model + dest_lat + dest_lon + dest_alt + dest_tz)
+
+set.seed(253)
+gam_models <- gam_workflow %>% 
+  tune_grid(
+    grid = grid_regular(adjust_deg_free(range = c(0.25, 4)), 
+                        levels = 5),
+    resamples = vfold_cv(update_Flights_Train, v = 5),
+    metrics = metric_set(mae)
+  )
+
+parsimonious_penalty_gam <- gam_models %>% 
+  select_best(metric = "mae")
+parsimonious_penalty_gam 
+
+final_gam <- gam_workflow %>% 
+  finalize_workflow(parameters = parsimonious_penalty_gam) %>% 
+  fit(data = update_Flights_Train)
+
+gam_models 
+
+parsimonious_penalty_gam <- gam_models %>% 
+  select_best(metric = "mae")
+parsimonious_penalty_gam 
+
+gam_output <- fit_gam_model %>%
+  predict(new_data = Flights_sub, type = "conf_int") %>%
+  bind_cols(augment(fit_gam_model, new_data = Flights_sub) )%>%
+  mutate(model = 'gam')
+
+set.seed(253)
+final_gam %>% 
+  fit_resamples(
+    resamples = vfold_cv(Flights_sub, v = 5),   
+    metrics = metric_set(mae,rsq)
+  ) %>% collect_metrics()
+
+final_gam$fit$fit$fit %>% 
+  plot(all.terms = TRUE, pages = 1)
+```
+</details>
+
+# Model Evaluation
+
+Evaluate your final model based on the four questions: Is it strong? Is it good? Is it accurate in predictions? Is it fair? Include evidence to support your answers. You may use up to 3 visualizations in this section. 
+```{r}
+final_lasso %>% 
+  augment(new_data = update_Flights_Train) %>% 
+  names()
+
+final_lasso %>% 
+  augment(new_data = update_Flights_Train) %>% 
+  mutate(.resid = arr_delay - .pred) %>% 
+  ggplot(aes(x = .pred, y = .resid)) + 
+  geom_point() + 
+  geom_hline(yintercept = 0)+
+  geom_smooth(se=FALSE)
+
+final_lasso %>% 
+  tidy()
+```
+
+```{r}
+# Get output for each LASSO model
+all_lassos <- final_lasso %>% 
+  extract_fit_parsnip() %>%
+  pluck("fit")
+    
+# Plot coefficient paths as a function of lambda
+plot(all_lassos, xvar = "lambda", label = TRUE, col = rainbow(20))
+    
+# Codebook for which variables the numbers correspond to
+rownames(all_lassos$beta)
+```
+
+Based on our visualization, this model is fairly good. The line of best fit is generally a line parallel. Between .pred -25 and approximately 15, the predictions are generally accurate. There is a sign of heteroscedasticity with larger .pred produced less accurate predictions. However, when there is a prediction of 0, meaning no delay, there appears to be a greater chance of a high delay. Predictions either higher or lower appear to produce less delays. The internal for this accurate prediction is +/- 19.95. 
+
+Although the model is fairly accurate and good, it still is not the strongest. The r-square is very low at approximately 0.07. 
+
+# Contributions
+
+Describe each student's concrete contribution to this project. 
+
+We both ran different models and came up with the LASSO model as the best model separately. Han ran a GAM model and Liz ran a KNN model (her GAM model did not work). We dissues with predictors to remove before running LASSO. Together we created the model to interpret the LASSO model we made. 
+
+
+
+
+

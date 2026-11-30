@@ -1,0 +1,278 @@
+---
+title: "Homework 6"
+subtitle: "Stat 253"
+author: "???"
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+---
+
+
+**NOTE:** This document is for your answers only. Do NOT write out the homework questions in this document. Writing out the questions makes it very challenging to grade the homework. (You can create a separate document for your own records if you wish.)
+
+```{r setup, echo = FALSE, warning = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, 
+                      warning = FALSE,
+                      message = FALSE,
+                      fig.height = 2.75, 
+                      fig.width = 4.25,
+                      fig.env='figure',
+                      fig.pos = 'h',
+                      fig.align = 'center')
+```
+
+
+\
+
+```{r message=FALSE, warning=FALSE}
+# Load packages
+library(tidymodels)
+library(tidyverse)
+library(rpart)
+library(rpart.plot)
+library(vip)
+
+# Load data
+survey_data <- read.csv("https://bcheggeseth.github.io/253_spring_2024/data/pulse_of_the_nation_processed.csv") %>% 
+  mutate_if(is.character, as.factor) %>% 
+  mutate(trump_approval = case_when(
+    trump_approval == "Strongly disapprove" ~ "1",
+    trump_approval == "Somewhat disapprove" ~ "2",
+    trump_approval == "Neither approve nor disapprove" ~ "3",
+    trump_approval == "Somewhat Approve" ~ "4",
+    trump_approval == "Strongly Approve" ~ "5",
+    .default = as.factor(trump_approval)
+  ))
+```
+
+
+
+\
+
+
+
+
+# Exercise 1: Build a tree
+
+## Part a
+
+```{r}
+
+```
+
+## Part b
+
+```{r}
+
+
+```
+
+
+## Part c
+
+```{r fig.width = 8, fig.height = 8}
+
+
+```
+
+
+## Part d
+
+
+
+    
+
+
+\
+\
+\
+\
+
+
+
+# Exercise 2: OPTIONAL follow-up / review
+
+## Part a
+
+```{r}
+
+
+```
+
+
+
+## Part b
+
+
+\
+\
+\
+\
+
+
+
+
+# Exercise 3: Evaluate the tree
+
+## Part a
+
+**Interpretation:** Write your interpretation here!
+
+
+```{r}
+# Obtain the CV accuracy
+
+```
+
+
+
+## Part b
+
+```{r}
+# In-sample confusion matrix
+
+```
+
+
+
+## c
+
+**Most accurately classified group:** write your answer here
+
+**Why this makes sense:** write your answer here
+
+
+
+\
+\
+\
+\
+
+
+
+# Exercise 4: OPTIONAL -- digging deeper
+
+## Part a
+
+
+
+## Part b
+
+
+
+## Part c
+
+
+
+
+
+
+\
+\
+\
+\
+
+
+
+# Exercise 5: OPTIONAL -- Another tree
+
+## Part a
+
+```{r}
+
+```
+
+
+## Part b
+
+```{r}
+
+```
+
+
+\
+\
+\
+\
+
+
+
+# Exercise 6: Build & evaluate a forest
+
+## Part a
+
+
+
+\
+\
+
+
+## Part b
+
+```{r}
+
+
+```
+
+
+## Part c
+
+```{r}
+
+```
+
+
+## Part d 
+
+**Interpretation:** Write your interpretation here.
+
+```{r}
+
+```
+
+
+
+\
+\
+\
+\
+
+
+
+# Exercise 7: Inspecting the predictors
+
+## Part a
+
+**most important**: your answer
+
+**least important**: your answer
+
+```{r}
+
+```
+
+
+
+## Part b
+
+```{r}
+
+```
+
+
+
+## Part c
+
+```{r}
+
+
+```
+
+
+## Part d (OPTIONAL)
+
+```{r}
+
+
+```

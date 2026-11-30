@@ -1,0 +1,706 @@
+---
+title: "Homework 7"
+author: "??? PUT YOUR NAME HERE"
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+---
+
+**TIP:** Knit after each exercise. It will make it easier to identify possible errors later.
+
+
+```{r include = FALSE}
+# OPTIONAL: Set a more color blind friendly palette 
+palette("Okabe-Ito")
+scale_colour_discrete <- function(...) scale_colour_manual(values = palette())
+scale_fill_discrete   <- function(...) scale_fill_manual(values = palette())
+
+knitr::opts_chunk$set(
+  collapse = TRUE, 
+  warning = FALSE,
+  message = FALSE,
+  fig.height = 2.75, 
+  fig.width = 4.25,
+  fig.env='figure',
+  fig.pos = 'h',
+  fig.align = 'center')
+```
+
+
+
+**Directions and Things**
+
+- The academic integrity, grading, and extension policies are the same as for the previous Homeworks.
+- Do not modify the structure of this document.
+- Remember to submit your knit **HTML**.
+
+
+
+
+**Goals**    
+
+In Homework 7 you will explore *unsupervised* techniques using the candy data.
+Load the packages and data you'll need for your analysis:
+
+
+
+
+# EXERCISE 1: Visualizing structure
+
+Our first goal will be to understand the similarities among different candies (i.e. the *rows* of our `candy_rankings` dataset) with respect to their ingredients, popularity, and other properties.       
+
+```{r}
+# Load some packages & data
+library(tidyverse)
+library(fivethirtyeight)
+data("candy_rankings")
+```       
+
+## Part a
+
+One variable in the dataset merely *identifies* or *labels* the candies, hence is not a candy *feature*. Convert this to a *row name*, instead of a column.
+
+```{r}
+
+```
+
+
+
+## Part b
+
+Construct a heat map of your (standardized) candy features, setting `Colv = NA`.
+
+```{r fig.width = 8, fig.height = 8}
+
+```
+
+
+## Part c
+
+Construct a dendrogram of your (standardized) candy features using the **complete** linkage method. NOTE: Since all features are quantitative or logical here, do *not* use the `daisy()` code.
+
+```{r fig.width = 8, fig.height = 8}
+
+```
+
+
+## Part d
+
+How many natural clusters do there appear to be among the candies? There are multiple reasonable answers, and you can give more than 1.
+
+**YOUR ANSWER:**
+
+
+
+
+\
+\
+
+
+## Part e
+
+To what other candy are Nik L Nips most similar?
+
+**YOUR ANSWER:**
+
+
+
+
+
+
+
+
+
+\
+\
+\
+\
+
+
+
+
+# EXERCISE 2: Defining & making meaning from clusters
+
+For the purposes of consistency from student to student, let's explore the possibility of there being **4** candy clusters.
+
+## Part a
+
+Re-plot your dendrogram, coloring the different leaves and branches according to their cluster assignment. NOTE: There's built-in code to do this!
+
+```{r fig.width = 8, fig.height = 8}
+
+```
+
+
+## Part b
+
+To get a sense for what makes the candies in each cluster "similar", calculate the mean of each feature within each cluster. 
+
+NOTES:        
+
+- HINT: First add a column to your dataset which indicates the cluster assignment for each candy. Then `group_by()` and `summarize_all()` (which is like `summarize()` but performs a calculation on *all* columns).
+- For TRUE/FALSE features, the mean indicates the proportion of candies that are TRUE.
+- LOOKING AHEAD: In a future activity, you'll be asked to identify appropriate cluster labels and to describe each cluster. Do not write about that yet (your thoughts will evolve throughout the analysis), but start keeping it in mind!
+
+```{r}
+
+```
+
+
+## Part c
+
+There's no "right" number of clusters here! Repeat parts a and b using 3 clusters. How, if at all, does this change your candy insights?
+    
+  
+
+
+
+
+
+
+\
+\
+\
+\
+
+
+# EXERCISE 3: Sensitivity analysis
+    
+Our hierarchical cluster analysis above utilized **complete linkage**.
+
+That is, we measured the distance between two clusters by the *maximum* distance between any pair of candies in those clusters.
+
+This is merely one strategy.
+
+To determine how *sensitive* the clustering algorithm is to our choice of linkage, let's consider 2 other strategies.
+
+## Part a
+
+Construct a dendrogram using the **centroid linkage** approach (don't try coloring clusters).
+Describe how the pattern differs from that of our original complete linkage dendrogram **and** explain why centroid linkage will often produce dendrograms that look like this.
+
+
+**YOUR DESCRIPTION:**
+
+**YOUR EXPLANATION OF WHY THIS HAPPENED:**
+
+```{r fig.width = 8, fig.height = 8}
+
+```
+
+
+## Part b
+
+Construct a dendrogram using the **single linkage** approach, *colored by 4 clusters*.
+Describe how the pattern differs from that of our original complete linkage dendrogram **and** explain why single linkage will often produce dendrograms that look like this.
+
+NOTE: Be sure to not use your cluster assignments from the previous exercise as features in this exercise!         
+
+**YOUR DESCRIPTION:**
+
+**YOUR EXPLANATION OF WHY THIS HAPPENED:**
+
+```{r fig.width = 8, fig.height = 8}
+
+```
+
+
+## Part c
+
+The appropriate linkage choice depends upon our clustering goals. Suppose we want to identify 4 candy clusters, and want the candies in each cluster to be quite similar. What linkage better suits this goal: complete or single? Explain.
+
+**LINKAGE:**
+
+**EXPLANATION:**
+
+
+
+\
+\
+
+
+## Part d
+
+Suppose we were to cluster Mac students based on their interest in a variety of activities (eg: data, basketball, piano, cooking, etc), and then threw a party for each cluster.
+
+If you were to attend such a party, how would you prefer the clustering do be done, using *complete* or *single* linkage?
+
+Justify your choice.
+
+NOTE: There is no wrong answer, but there is wrong justification.
+    
+**YOUR PREFERENCE:**
+
+**YOUR JUSTIFICATION:**
+
+    
+    
+
+
+
+\
+\
+\
+\
+
+
+
+# EXERCISE 4: Choosing K
+
+You've already run the hierarchical clustering algorithm for the candy data.
+
+Let's try K-means!
+
+The first step is to **pick K**.
+So how do we choose?    
+
+## Part a
+
+Run and store a K-means algorithm using K = 2. Set the seed to 253 first.
+
+```{r}
+
+```
+
+
+## Part b
+
+One strategy for evaluating our choice of K is to calculate the total squared distance of each candy from its assigned centroid: the `total within- cluster sum of squares`.
+
+Report this value for your algorithm from part a.
+
+```{r}
+
+```
+
+
+## Part c
+
+Next, calculate the total sum of squared distances for each K in 1, 2, ..., n where *you* pick a reasonable n. Don't print them, rather, construct a plot of these distances by K.
+
+```{r}
+
+```
+
+
+## Part d
+
+Based on this plot, which values of K seem reasonable? **Explain.**    
+
+
+
+
+
+    
+\
+\
+
+
+
+# EXERCISE 5: A final K-means model
+
+## Part a
+
+Another strategy for identifying a reasonable number of clusters K for K-means is to do hierarchical clustering, and use the dendrogram to suggest K. Given our earlier choice of using 4 clusters from the dendrogram, run the K-means algorithm using K = 4. Set the seed to 253 first.
+
+```{r}
+
+```
+
+## Part b
+
+To get a sense for what makes the candies in each cluster "similar", calculate the mean of each feature within each cluster.
+
+```{r}
+
+```
+
+  
+
+\
+\
+\
+\
+
+
+
+# EXERCISE 6: Final clustering reflection
+
+## Part a
+
+Do your K-means and hierarchical approaches lead to similar conclusions? (What's the same? What's different?)    
+
+**YOUR ANSWER:**
+
+
+\
+\
+
+## Part b
+
+Though K-means is more computationally efficient and less greedy, what's one pro of hierarchical clustering? 
+
+**YOUR ANSWER:**
+
+
+
+
+
+\
+\
+
+
+## Part c
+
+Bringing it all together across your various hierarchical and K-means clustering outcomes, offer a set of final conclusions. Specifically, write out a label for each final cluster that communicates its unique properties (eg: "big penguins", "really big penguins", and "small penguins with long bills"). NOTE: Focus on the K-means results.
+
+**CLUSTER 1 label:** 
+
+**CLUSTER 2 label:**
+
+**CLUSTER 3 label:**
+
+**CLUSTER 4 label:**
+
+
+
+
+\
+\
+\
+\
+
+
+
+
+# EXERCISE 7: PCA Part 1
+
+There are quite a few features in the `candy_rankings` data.
+
+Let's do some dimension reduction.
+
+One of the challenges of continuing to analyze the dataset using different techniques is that these techniques work differently, thus can require differently structured data.
+
+With this in mind, take care at the beginning this exercise to ensure that you're working with the original data (without any clustering info in it).
+
+## Part a
+
+Construct PCA for the *original features* in `candy_rankings` with the following in mind:       
+
+- Do not include `winpercent` in your PCA
+- Do not include any new features (eg: cluster assignments) in your PCA      
+
+```{r}
+
+```
+
+
+
+
+## Part b
+
+Construct a **score plot**.
+
+```{r fig.width = 7, fig.height = 7}
+
+```
+
+
+
+
+
+## Part c
+
+Provide two takeaways, or things you learned, from the score plot. NOTE: If you're unfamiliar with the candies, you might look back at their data.
+
+- **Takeaway 1:** write your answer here
+
+- **Takeaway 2:** write your answer here
+
+
+
+
+\
+\
+
+
+## Part d
+
+Are your observations about candies in part c consistent with your clustering conclusions? Explain what similarities or differences do you notice.
+
+**YOUR ANSWER:**
+
+
+
+
+
+
+
+
+
+
+
+
+# EXERCISE 8: PCA Part 2
+
+## Part a
+
+Construct a plot of the cumulative percent of the original information captured by the PCs.
+
+```{r}
+
+```
+
+
+
+
+## Part b
+
+How many principal components do we need to keep in order to retain at least 60% of the information in the 11 original candy features?
+
+**YOUR ANSWER:**
+
+
+\
+\
+
+
+## Part c
+
+Construct a **loadings plot** AND a bar plot of the loadings for the first 2 PCs.
+
+```{r fig.width = 7, fig.height = 7}
+# Loadings plot
+
+```
+
+```{r fig.width = 8, fig.height = 5}
+# Bar plot
+
+```
+
+
+
+
+## Part d
+
+Highlight *one* pair of the original features that are positively correlated **AND** one pair that are negatively correlated.
+
+- **positively correlated:** put your answer here
+
+- **negatively correlated:** put your answer here
+
+
+
+\
+\
+
+
+## Part e
+
+Point out at least 2 original features that contribute most strongly (positively or negatively) to the first principal component. If you notice any theme to these features, say so.
+    
+
+**YOUR ANSWER:**
+
+
+
+
+
+
+\
+\
+\
+\
+\
+\
+
+
+
+# EXERCISE 9: Principal components regression (PCR)
+
+Returning to the original `candy_rankings` data, our final goal will be to build a regression model of `winpercent`, the popularity of a candy.
+
+Let's start with fresh data, in case anything has been overwritten in the previous exercises :):
+
+```{r}
+library(fivethirtyeight)
+data("candy_rankings")
+candy_final <- candy_rankings %>% 
+  select(-competitorname) %>% 
+  mutate_if(is.logical, as.factor)
+```       
+
+## Part a
+
+Build a PCR model of `winpercent`. In doing so:    
+
+- Set the seed to 253.    
+- Try utilizing 1 PC, 2 PCs, ..., up to 11 PCs (the number of original predictors)
+- Calculate the 10-fold CV MAE for each model
+
+```{r}
+
+```
+
+
+## Part b
+
+Plot the CV MAE vs the number of PCs in each model.
+
+```{r}
+
+```
+
+
+
+
+
+## Part c
+
+Using the plot, argue for keeping only one PC in our final model.
+
+**YOUR ARGUMENT:**
+
+
+
+\
+\
+
+
+## Part d
+
+Finalize the PCR model of `winpercent` using only one PC AND print its `tidy()` table of coefficients.
+
+HINT: `finalize_workflow(parameters = list(num_comp = 1))`
+
+```{r}
+# Final model
+
+# Table of coefficients
+
+```
+
+
+
+
+## Part e
+
+Report **and** interpret the 10-fold CV MAE for this model. HINT: `collect_metrics()`.
+
+**YOUR INTERPRETATION:**
+
+```{r}
+
+```
+
+
+
+
+
+
+
+
+
+
+\
+\
+\
+\
+\
+\
+
+
+# EXERCISE 10: Comparison to LASSO regression
+
+Next, consider 50 possible LASSO regression models of `winpercent`, starting from the 11 *original* predictors:       
+
+```{r}
+library(tidymodels)
+
+# STEP 1: LASSO model specification
+lasso_spec <- linear_reg() %>% 
+  set_mode("regression") %>% 
+  set_engine("glmnet") %>% 
+  set_args(mixture = 1, penalty = tune())
+
+# STEP 2: variable recipe
+lasso_recipe <- recipe(winpercent ~ ., data = candy_final) %>% 
+  step_dummy(all_nominal_predictors())
+
+# STEP 3: workflow
+lasso_workflow <- workflow() %>% 
+  add_recipe(lasso_recipe) %>% 
+  add_model(lasso_spec)
+  
+# STEP 4: Estimate multiple LASSO models using a range of possible lambda values
+set.seed(253)
+lasso_models <- lasso_workflow %>% 
+  tune_grid(
+    grid = grid_regular(penalty(range = c(-5, 1)), levels = 50),
+    resamples = vfold_cv(candy_final, v = 10),
+    metrics = metric_set(mae)
+  )
+```
+    
+
+## Part a
+
+Finalize the LASSO: build a *parsimonious* LASSO model of `winpercent`.
+
+```{r}
+
+```
+
+
+
+
+## Part b
+
+Print a `tidy()` table of the LASSO coefficients AND report the number of the 11 original predictors that are utilized in this model.
+
+
+**NUMBER OF PREDICTORS IN THE LASSO MODEL**: put your answer here
+
+```{r}
+
+```
+
+
+
+## Part c
+
+Calculate **and** interpret the 10-fold CV MAE for this LASSO model.
+
+**YOUR INTERPRETATION:** put your answer here
+
+```{r}
+# Calculate the MAE
+
+```
+
+
+## Part d
+
+Which model of `winpercent` would you use: the LASSO model or the PCR model? Provide an explanation that would apply to choosing between a LASSO and principal components model in general.           
+
+
+
+
+
+
+
+
+
+
+\
+\
+\
+\
+
+
+
+## SUBMIT YOUR HTML
+
+Knit your work to html, and submit this html. We cannot grade your Rmds or pdfs, so these formats will not be accepted.

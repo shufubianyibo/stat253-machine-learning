@@ -1,0 +1,783 @@
+---
+title: "Homework 5"
+subtitle: "Stat 253"
+author: "PUT YOUR NAME HERE"
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+---
+
+```{r include = FALSE}
+# OPTIONAL: Set a more color blind friendly palette 
+palette("Okabe-Ito")
+scale_colour_discrete <- function(...) scale_colour_manual(values = palette())
+scale_fill_discrete   <- function(...) scale_fill_manual(values = palette())
+
+knitr::opts_chunk$set(
+  collapse = TRUE, 
+  warning = FALSE,
+  message = FALSE,
+  fig.height = 2.75, 
+  fig.width = 4.25,
+  fig.env='figure',
+  fig.pos = 'h',
+  fig.align = 'center')
+```
+
+
+
+**Directions and Things**
+
+- Type your responses in this template. You will not be able to knit it until you've completed the code.
+- Do not modify the structure of this document.
+- Remember to submit your knit **HTML**.
+- The academic integrity, grading, and extension policies are the same as for Homeworks 2 and 3.
+
+
+
+
+**Goals**    
+
+In Homework 5 you will:    
+
+- Build competing models for whether or not it will rain in Sydney tomorrow based on today's weather;         
+- Use LASSO in the classification setting to help pick predictors for the logistic regression model;
+- Use CV & ROC curves to evaluate and choose among the competing models.
+
+
+
+Load the packages and data you'll need for your analysis:
+
+```{r}
+# Load packages
+library(tidyverse)
+library(tidymodels)
+```
+
+```{r}
+# Load & process weather data for Sydney
+# For SIMPLICITY we'll only keep days with complete information
+# (we could instead, but won't, impute these missing data points)
+library(rattle)
+data("weatherAUS")
+sydney <- weatherAUS %>% 
+  filter(Location == "Sydney", !is.na(RainTomorrow)) %>% 
+  select(-Location, -Date, -RISK_MM, -WindGustDir, -WindGustSpeed) %>% 
+  na.omit()
+```
+
+```{r}
+# There are 18 possible predictors of RainTomorrow!
+head(sydney, 3)
+dim(sydney)
+```
+
+
+\
+\
+\
+\
+
+
+
+
+
+
+
+
+# Exercise 1: Model building
+
+In this first exercise, you will build and run CV evaluation for 3 different models of `RainTomorrow`.
+We will apply and interpret the results in later exercises, just focusing on R code here.
+NOTE: This exercise will not be graded, but its successful completion is important to the later exercises.
+
+
+## Part a
+
+Build 3 separate logistic regression models of `RainTomorrow`.
+
+```{r}
+# STEP 0: Organize the RainTomorrow categories 
+# (Ensure that "Yes" is treated as the category of interest, and "No" is not)
+sydney <- ___
+```
+
+```{r}
+# STEP 1: Specify the logistic regression algorithm
+# You will use this for all 3 models!
+logistic_spec <- ___
+```
+
+```{r}
+# STEP 2: Build the 3 models (take note of the predictors in each)
+# Since we don't have any pre-processing steps, we can skip the recipe and workflow steps!
+model_1 <- ___ %>% 
+  ___(RainTomorrow ~ RainToday, data = ___)
+model_2 <- ___ %>% 
+  ___(RainTomorrow ~ Humidity9am, data = ___)
+model_4 <- ___ %>%  # "model_4" is not a typo
+  ___(RainTomorrow ~ ., data = ___)
+```
+
+
+
+
+
+
+\
+\
+
+## Part b
+
+Calculate the 10-fold CV estimates of overall accuracy, sensitivity, and specificity for each of `model_1`, `model_2`, and `model_4`.
+
+```{r}
+# CV for model_1
+set.seed(253)
+model_1_cv <- ___ %>% 
+  ___(
+    ___,
+    ___, 
+    control = control_resamples(save_pred = TRUE, event_level = 'second'),
+    ___
+)
+```
+
+```{r}
+# CV for model_2
+# Store as model_2_cv
+set.seed(253)
+
+
+```
+
+
+```{r}
+# CV for model_4
+# Store as model_4_cv
+set.seed(253)
+
+
+```
+
+
+
+
+
+
+
+\
+\
+\
+\
+
+
+
+# Exercise 2: `model_1` interpretation & prediction       
+
+`model_1` models whether or not it will rain *tomorrow* by whether or not it rained *today*, a *categorical* predictor.
+Let's explore.
+
+```{r}
+# Plot the relationship
+ggplot(sydney, aes(x = RainToday, fill = RainTomorrow)) + 
+  geom_bar()
+```
+    
+    
+    
+## Part a
+
+You built `model_1` in Exercise 1. Print the coefficients table here.
+    
+```{r}
+# model_1 coefficients
+
+```
+
+
+
+\
+\
+
+
+## Part b
+
+**How can we interpret the `RainTodayYes` coefficient on the LOG(ODDS) scale? Select the correct structure and fill in the blank. Delete all other options.**      
+
+- For every extra hour of rain today, the log(odds of rain tomorrow) multiply by ___.
+- For every extra hour of rain today, the log(odds of rain tomorrow) increase by ___.
+- The log(odds of rain tomorrow) are ____ times higher if it rains today than if it doesn't rain today.
+- The log(odds of rain tomorrow) increase by ____ if it rains today, versus if it doesn't rain today.
+
+
+\
+\
+
+
+## Part c
+
+**How can we interpret the `RainTodayYes` coefficient on the ODDS scale? Select the correct structure and fill in the blank. Delete all other options.**       
+
+- For every extra hour of rain today, the odds of rain tomorrow multiply by ___.
+- For every extra hour of rain today, the odds of rain tomorrow increase by ___.
+- The odds of rain tomorrow are ____ times higher if it rains today than if it doesn't rain today.
+- The odds of rain tomorrow increase by ____ if it rains today, versus if it doesn't rain today.
+    
+  
+  
+\
+\
+
+    
+## Part d
+
+Consider two new data points:        
+
+```{r}
+new_days <- data.frame(Day = c(1, 2), RainToday = c("No", "Yes"))
+new_days
+```
+
+Use `model_1` to calculate the probability of rain tomorrow for these new data points.
+Do this from scratch first (using the model coefficients), and then confirm your calculations using a built-in R function.
+
+```{r}
+# Probability of rain on Day 1 (calculate from scratch)
+
+
+```
+
+```{r}
+# Probability of rain on Day 2 (calculate from scratch)
+
+
+```
+
+```{r}
+# Confirm calculations using a built-in R function
+
+
+```
+
+
+\
+\
+
+
+
+## Part e
+
+Suppose we used `model_1` with a 0.5 probability threshold to classify whether it rains tomorrow:
+
+- If the probability of rain tomorrow is at least 0.5, predict rain tomorrow.    
+- Otherwise, predict no rain.  
+        
+Translate this rule into a statement about `RainToday`. (Remember that this predictor can only be Yes or No!) 
+
+- If ___, predict rain tomorrow.    
+- Otherwise, predict no rain.  
+
+
+
+
+
+
+
+
+\
+\
+\
+\
+
+
+
+# Exercise 3: `model_1` in-sample evaluation (review)
+
+How good is the *in-sample* performance of our above `model_1` classification rule?
+Let's explore.
+(This exercise will not be graded but is important review of our model evaluation metrics.)
+
+
+
+## Part a
+
+Obtain the in-sample confusion matrix.
+
+```{r}
+
+```
+
+
+
+\
+\
+
+
+## Part b
+
+Use the confusion matrix (from scratch) to calculate the in-sample overall accuracy, sensitivity, and specificity.
+
+```{r}
+# Overall accuracy
+
+
+# Sensitivity
+
+
+# Specificity
+
+
+```
+
+
+
+
+
+\
+\
+
+## Part c
+
+Confirm your calculations from Part b using the `summary()` function.
+
+```{r}
+
+```
+
+
+
+
+\
+\
+
+## Part d
+
+*Interpret* the overall accuracy, sensitivity, and specificity.
+    
+- overall accuracy:
+
+- sensitivity:
+
+- specificity:
+
+
+
+
+
+
+
+
+
+
+\
+\
+\
+\
+
+
+# Exercise 4: Going big (review)
+
+Whereas `model_1` only uses 1 predictor of `RainTomorrow`, `model_4` uses all 18 possible predictors!
+Let's explore the quality of the `model_4` classifications.
+(This exercise will not be graded but is important review of in-sample vs CV model evaluation metrics.)
+
+
+## Part a
+
+Calculate the *in-sample* *overall accuracy* of using `model_4` with a 0.5 probability cut-off (the default) to predict `RainTomorrow`. You can use built-in R functions!
+
+```{r}
+
+```
+
+
+\
+\
+
+## Part b
+
+You ran the CV process for `model_4` in Exercise 1. Report the *CV* *overall accuracy* of `model_4` here. Pause to convince yourself that you remember how CV metrics are obtained.
+
+```{r}
+
+```
+
+
+\
+\
+
+## Part c
+
+Do these metrics provide evidence that `model_4` is overfit to our sample data? Explain.
+
+**YOUR ANSWER:**
+
+
+
+
+
+
+
+\
+\
+\
+\
+
+
+
+# Exercise 5: `model_4` in-sample evaluation continued
+
+For every day in the data set, `model_4_predictions` stores the observed `RainTomorrow` outcome and the predicted *probability* of rain calculated by `model_4`:
+
+```{r}
+model_4_predictions <- model_4 %>%
+  augment(new_data = sydney) %>% 
+  select(RainTomorrow, .pred_Yes)
+head(model_4_predictions)
+```
+
+
+In the previous exercise, we turned these probabilities into binary Yes / No predictions of rain using a 0.5 probability threshold.
+
+But we don't *have* to use 0.5!
+Let's explore this idea.
+
+
+
+## Part a
+
+Using the `model_4_predictions` info:
+
+- construct a boxplot of the probability predictions vs the actual `RainTomorrow` outcomes for all days in our dataset; AND
+- draw a horizontal line at the approximate probability cut-off that would *maximize* sensitivity *while* maintaining a specificity of at least 75%. HINT: `geom_hline(yintercept = ___)`
+
+```{r}
+
+```
+
+
+
+\
+\
+
+
+## Part b
+
+We don't have to guess at probability thresholds, or test them out one by one!
+`roc_curve()` calculates sensitivity and specificity for a *range* of thresholds between 0 and 1.
+Adapt the code below to identify a probability threshold that would *maximize* sensitivity *while* maintaining a specificity of at least 75%.
+
+(This should be consistent with your visual approximation in Part b.)
+**Only print ONE appropriate threshold row (using `head(1)`), NOT all rows.**
+
+
+```{r}
+# NOTE the information needed to run this function!
+model_4_predictions %>% 
+  roc_curve(truth = RainTomorrow, .pred_Yes, event_level = "second")
+```
+
+
+\
+\
+
+
+## Part c
+
+Construct the ROC curve and calculate its AUC. Simply take note of the code here. It's new!
+
+```{r}
+# ROC curve
+model_4_predictions %>% 
+  roc_curve(truth = RainTomorrow, .pred_Yes, event_level = "second") %>% 
+  autoplot()
+
+# AUC
+model_4_predictions %>% 
+  roc_auc(truth = RainTomorrow, .pred_Yes, event_level = "second")
+```
+
+
+## Part d
+
+Interpret the AUC in the context of this analysis.
+
+**YOUR ANSWER:**
+
+
+
+
+
+
+\
+\
+\
+\
+\
+\
+
+
+
+# Exercise 6: LASSO!
+    
+`model_1` and `model_2` both use only *1* possible predictor of `RainTomorrow`.
+And `model_4` uses all *18* possible predictors.
+Something in between these 2 extremes might be better.
+Luckily, the LASSO algorithm can be used in the classification setting!
+Just as in the regression setting, LASSO shrinks the $\beta$ coefficients in the logistic regression model toward / to 0 (thus can kick out predictors):
+
+log(odds of rain tomorrow) = $\beta_0$ + $\beta_1 x_1$ + $\beta_2 x_2$ + $\cdots$
+
+
+
+## Part a
+
+Build 50 LASSO models of `RainTomorrow` using all possible predictors.
+Try a range of $\lambda$ penalty parameters from $10^{-2}$ to $10^{-0.75}$ (i.e. from 0.01 to ~0.18). 
+Use 10-fold CV to evaluate each model with respect to its overall accuracy.
+
+NOTE: You'll need to adapt our LASSO code from the regression setting using some of our new classification code. You can do it!
+
+```{r}
+# STEP 1: Specify the LASSO algorithm 
+
+```
+
+```{r}
+# STEP 2: Variable recipe
+# Remember that the LASSO requires us to pre-process categorical predictors
+
+```
+
+```{r}
+# STEP 3: Workflow (algorithm + recipe)
+
+```
+
+```{r}
+# STEP 4: Estimate 50 LASSO models
+
+```
+
+
+
+\
+\
+
+
+## Part b
+
+Plot the CV accuracy rate versus $\lambda$ for the 50 LASSO models.
+
+```{r}
+
+```
+
+
+
+
+\
+\
+
+
+## Part c
+
+Use the plot from Part b to address the impact of increasing $\lambda$.
+Be sure to connect what's happening to the model itself as $\lambda$ increases (is it getting more or less simple?) with the corresponding impact on the overall accuracy on the model's rain classifications.
+
+
+**YOUR RESPONSE:**
+
+
+
+
+
+\
+\
+
+## Part d
+
+Finalize your LASSO model, prioritizing parsimony.
+Save this as `model_3`.
+
+```{r}
+
+```
+
+
+
+
+\
+\
+
+
+## Part e
+
+Print out the final LASSO coefficients.
+Only include coefficients for the predictors that *remain* in the model, i.e. those that have non-zero coefficients.
+HINT: != is "not equal to" in R.
+
+```{r}
+
+```
+
+
+
+
+
+\
+\
+\
+\
+
+
+
+# Exercise 7: Pick a model!
+
+We now have 4 different models of `RainTomorrow`:    
+
+
+Model       Predictors
+----------- --------------------------------------------------
+`model_1`   `RainTomorrow`
+`model_2`   `Humidity3pm`
+`model_3`   a subset of predictors identified by LASSO
+`model_4`   all 20 predictors in the data set    
+
+
+## Part a
+
+Report the CV overall accuracy rates for all 4 models.
+List the rates here, and include your corresponding code in the chunk below.
+NOTE: You already performed the CV processes above. Don't redo that work. Just pull out the relevant metrics.
+
+`model_1` CV accuracy = ____        
+
+`model_2` CV accuracy = ____
+
+`model_3` CV accuracy = ____
+
+`model_4` CV accuracy = ____
+
+
+
+```{r}
+# model_1 CV metrics
+
+
+# model_2 CV metrics
+
+
+# model_3 CV metrics
+
+
+# model_4 CV metrics
+
+```
+
+
+
+
+\
+\
+
+
+
+## Part b
+
+Complete the code below to obtain the ROC curve and corresponding AUC for each model.
+NOTE: Don't get too distracted by the code. It allows us to plot the ROC curves all on 1 plot for easier comparison. We'll typically plot ROC curves for one model at a time. 
+
+```{r}
+# FIRST: Put all 4 sets of model predictions into one data set
+# Label these in the "model" column
+all_model_predictions <- rbind(
+  augment(model_1, new_data = sydney),
+  augment(model_2, new_data = sydney),
+  augment(model_3, new_data = sydney),
+  augment(model_4, new_data = sydney)
+) %>% 
+  mutate(model = rep(c("model 1", "model 2", "model 3", "model 4"), each = nrow(sydney))) %>% 
+  select(model, RainTomorrow, .pred_Yes)
+```
+
+```{r}
+# Plot the ROC curves on one plot
+all_model_predictions %>% 
+  group_by(model) %>% 
+  ___ %>% 
+  ___
+```
+
+```{r}
+# Calculate AUC for all 4 models
+all_model_predictions %>% 
+  group_by(model) %>% 
+  ___
+```
+
+
+
+\
+\
+
+
+## Part c
+
+In general, what happens to AUC as we add predictors to the model? For example, compare `model_2`, `model_3`, and `model_4`. Pick one option and delete the rest.
+
+- AUC increases
+- AUC decreases
+- AUC doesn't change   
+
+
+
+
+
+\
+\
+
+
+## Part d
+
+If you had to pick 1 of these 5 models, which would it be and why? Use information from both parts a and b in your answer.
+
+
+**YOUR ANSWER:**
+
+
+
+
+\
+\
+
+
+## Part e (OPTIONAL)
+
+You should think about the following:
+
+- Explain why the `model_1` ROC curve is so rigid.
+- If you could use only 1 predictor of `RainTomorrow`, `RainToday` or `Humidity9am`, which would it be and why?
+
+
+
+
+\
+\
+\
+\
+
+
+**IMPORTANT: When you are done, remember to submit your knit HTML HTML HTML file!**
+
+
+
+
+\
+\
+\
+\
+
+

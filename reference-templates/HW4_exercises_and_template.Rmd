@@ -1,0 +1,415 @@
+---
+title: "Homework 4"
+subtitle: "Stat 253"
+author: "PUT YOUR NAME HERE"
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+---
+
+
+**NOTE:** Do not modify the structure of this document and remember to submit your knit html.
+
+
+<br>
+
+
+**Goals**
+
+STAT 253 is a survey course of statistical machine learning techniques and concepts.
+And since we learned new algorithms on top of many foundational ML concepts, much of this is front-loaded to the beginning of the semester.
+Homework 4 will ask you to reflect upon many, but not all, of the techniques and concepts we explored in Units 1--3. 
+This is intended to help you solidify your conceptual understanding.
+
+<br>
+
+
+
+**Directions and Policies**
+
+Homework 4 is unlike other homework, thus has special directions.
+All of these are important to deepening your learning and growth in this course.
+If you do not follow these directions, *you will not pass the homework and cannot submit revisions*. 
+
+- **You CANNOT use ChatGPT** or other online resources for these questions.
+
+- You must write all responses **in your own words**. Do not rely on definitions you find in the activities, videos, or elsewhere. You should chat with friends, but cannot copy their writing -- no two students will write or describe somethings in the same exact way.
+
+
+NOTE: Beyond the above special exceptions, the policies are the same as for HW 2 and 3.
+
+
+
+\
+\
+
+
+**Tips**
+
+- **Review the course material (including the activity for LOESS & GAM) before starting. Otherwise you'll be simply locating terms in your materials, not really learning them.** 
+- Invite others. 
+- Ask questions in OH and on the `#concept-questions` channel on Slack. NOTE: Given the importance of doing your own review, reflection, and translation for Homework 4, **we'll be happy to chat about ideas, but will not simply define concepts.**
+ 
+
+
+\
+\
+
+
+# Exercise 1: Big picture
+    
+There are some big picture concepts/ideas that I hope you remember years from now (at least in general terms), regardless of whether you end up in a data-related career. Address these concepts below. Details:
+
+- Use only 1-2 complete sentences for each concept. Brevity is a skill. 
+- Don't simply try to locate these ideas in your materials. Locating is different than learning.
+
+
+## Part a
+
+**What is the importance of "model evaluation"?** NOTE: You should also think about (but not write out) the 4 important questions we should ask and how to answer each of them.
+
+
+
+
+
+
+<br>
+
+## Part b
+
+**What is "overfitting" and why is it bad?**
+
+
+
+
+
+
+<br>
+
+## Part c
+
+**What is "cross-validation" and what problem is it trying to address?** NOTE: Focus on the general concept. You should think about but NOT write out the steps of the algorithm here.
+
+
+
+
+
+<br>
+
+## Part d
+
+**What do "bias" and "variance" mean in the "bias-variance trade-off" and how does they relate to "overfitting"?**
+
+
+
+
+
+
+<br>
+
+
+## OPTIONAL (feedback will not be given)
+
+**When do we perform a supervised vs unsupervised learning algorithm?**
+
+
+
+
+**Within supervised learning, when do we use a regression vs a classification algorithm?**
+
+
+
+
+
+
+
+
+<br>
+
+
+# Exercise 2: Algorithm Pros & Cons
+
+*In your own words*, summarize at least 1 pro and at least 1 con about some of the model building algorithms we learned in Units 1--3. Details:
+
+- You cannot use the same pro or con more than once.
+- Each pro and con must be *meaningful* and demonstrate understanding of the algorithm. For example, "this algorithm allows us to model y by x" would not suffice as a pro.
+- Use only 1 complete sentence for each pro, and 1 complete sentence for each con. Longer isn't better.
+- Don't simply try to locate these ideas in your materials. Locating is different than learning.
+
+
+## Part a: least squares
+
+**Pro(s):**
+
+
+
+<br>
+
+**Con(s):**
+
+
+
+
+
+
+
+
+<br>
+
+## Part b: LASSO
+
+**Pro(s):**
+
+
+
+<br>
+
+**Con(s):**
+
+
+
+
+
+
+
+<br>
+
+## Part c: KNN
+
+**Pro(s):**
+
+
+
+<br>
+
+**Con(s):**
+
+
+
+
+
+
+<br>
+
+## Part d: GAM
+
+**Pro(s):**
+
+
+
+<br>
+
+**Con(s):**
+
+
+
+
+
+
+
+<br>
+
+
+
+# Exercise 3: ML Lingo
+
+
+In your own words, describe what each of these "everyday" words means *in the context of ML algorithms*. Details:
+
+- Use only 1--2 complete sentences for each concept. Longer isn't better.
+- Don't simply try to locate these ideas in your materials. Locating is different than learning.
+
+
+## Part a: greedy
+
+
+
+
+
+<br>
+
+## Part b: parsimonious
+
+
+
+
+
+
+
+<br>
+
+## Part c: goldilocks problem
+    
+
+
+
+
+
+
+<br>
+
+
+# Exercise 4: R code
+
+We've used a lot of `tidymodels` code to build and apply our ML algorithms. As much as it is, the general structure of this code is similar from algorithm to algorithm. Let's connect the dots. Challenge yourself to do as much as possible without your notes -- locating is different than learning.
+
+
+## Part a
+
+The code structure below represents the first 3 steps in building LASSO and KNN models. (The code is *similar* for least squares and GAM.) Directions:
+
+- Fill in each `___` (and think about what it does). Where appropriate, use the objects defined earlier in the chunk (eg: `my_spec` not `lm_spec`).
+- The `aaa`, `bbb`, and `ccc` represent components that will be different for LASSO and KNN. Do not remove these.
+- Do not remove `eval = FALSE`. This is example code that will not run!
+
+```{r eval = FALSE}
+# Specify the algorithm
+my_spec <- aaa() %>% 
+  ___(___) %>% 
+  ___(bbb) %>% 
+  ___(ccc)
+
+# Construct the variable recipe
+# Include steps to (1) convert categorical predictors to dummy variables ; and (2) standardize quantitative predictors
+my_variable_recipe <- ___(y ~ ., data = my_data) %>% 
+  ___(___) %>% 
+  ___(___)
+
+# Set up the modeling workflow
+my_workflow <- ___() %>% 
+  ___(___) %>% 
+  ___(___)
+```
+
+
+
+
+\
+\
+
+
+## Part b
+
+Specify the `aaa`, `bbb`, and `ccc` components for the LASSO and KNN.
+
+\
+
+**aaa: algorithm type**
+
+- LASSO:
+
+- KNN:
+
+
+<br>
+
+**bbb: engine / function we'll use to build the algorithm**
+
+- LASSO:
+
+- KNN:
+
+
+<br>
+
+**ccc: algorithm-specific arguments needed to run the function**
+
+- LASSO:
+
+- KNN:
+
+
+
+
+
+
+
+<br>
+
+
+## Part c
+
+**The below code chunk is written in a generic form for any of our LASSO, KNN, or GAM models. Explain what this code would produce / what the point of this code is. Keep your answer to 1-2 sentences, be specific (eg: make clear what the 75 and 8 mean in the code below), and do not modify the code in any way.**
+
+Your response:
+
+
+```{r eval = FALSE}
+set.seed(___)
+my_models <- my_workflow %>% 
+  tune_grid(
+    grid = grid_regular(___(range = c(___, ___)), levels = 75),
+    resamples = vfold_cv(my_data, v = 8),
+    metrics = metric_set(mae)
+  )
+```
+
+
+
+
+
+\
+\
+
+
+## Part d
+
+The code structure below represents the finalization of the LASSO, KNN, and GAM algorithm. Directions:
+
+- Fill in each `___` (and think about what it does).
+- Where relevant, use the object names we defined in Parts a and c (eg: `my_workflow`)
+- Do not remove `eval = FALSE`. This is example code that will not run!
+
+```{r eval = FALSE}
+# Identify the tuning parameter which produced the lowest CV MAE
+my_parameter <- ___ %>% 
+  ___(___)
+
+# Finalize the algorithm using this tuning parameter
+my_final_model <- ___ %>% 
+  ___(parameters = ___) %>% 
+  ___(___ = my_data)
+```
+
+
+
+
+
+<br>
+
+
+
+
+# OPTIONAL Exercise (feedback will not be given)  
+
+For each pair of algorithms below, identify: (1) a key *similarity*; (2) a key *difference*; and (3) only if relevant, any scenario in which they're "equivalent". Challenge yourself to go as far beyond the surface as possible.
+
+## Part a: KNN vs LOESS
+
+
+
+
+<br>
+
+## Part b: LOESS vs GAM
+
+
+
+
+<br>
+
+## Part c: GAM vs least squares
+
+
+
+
+
+<br>
+
+## Part d: least squares vs LASSO
+    
+
+
+
+
